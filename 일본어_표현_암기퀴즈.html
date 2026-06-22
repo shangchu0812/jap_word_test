@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>일본어 표현 암기 퀴즈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Sans+KR:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FBF7EE;
+    --paper2:#F3ECDD;
+    --ink:#2A2622;
+    --sub:#7C7367;
+    --line:#D9CFBC;
+    --maru:#DC4636;     /* 朱 red — correct stamp */
+    --ai:#2E5C8C;       /* 藍 indigo — structure accent */
+    --ai-soft:#E3ECF4;
+    --maru-soft:#FAE6E2;
+    --gold:#C8923C;
+    --shadow:0 1px 0 rgba(0,0,0,.04), 0 10px 30px -18px rgba(42,38,34,.45);
+    --jp:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+    --kr:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    --disp:"Zen Maru Gothic","Noto Sans KR",sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(120% 80% at 50% -10%, #fff 0%, var(--paper) 55%, var(--paper2) 100%) fixed;
+    color:var(--ink);
+    font-family:var(--kr);
+    min-height:100vh;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:18px 16px 90px}
+
+  /* ---- header ---- */
+  header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .stamp{
+    width:50px;height:50px;border-radius:50%;border:3px solid var(--maru);
+    display:grid;place-items:center;color:var(--maru);font-family:var(--disp);
+    font-weight:900;font-size:13px;line-height:1;transform:rotate(-9deg);flex:none;
+    box-shadow:inset 0 0 0 2px rgba(220,70,54,.18);
+  }
+  .stamp small{font-size:9px;letter-spacing:1px}
+  h1{font-family:var(--disp);font-weight:900;font-size:21px;margin:0;letter-spacing:-.3px}
+  .sub{font-size:12px;color:var(--sub);margin-top:2px}
+  .score{
+    text-align:right;font-family:var(--disp);flex:none;
+  }
+  .score .num{font-size:24px;font-weight:900;color:var(--maru);line-height:1}
+  .score .lab{font-size:10.5px;color:var(--sub);letter-spacing:.5px}
+
+  /* ---- mode tabs ---- */
+  .tabs{display:flex;gap:6px;background:#fff;border:1px solid var(--line);
+    border-radius:14px;padding:5px;margin-bottom:12px;box-shadow:var(--shadow)}
+  .tab{flex:1;border:none;background:transparent;font-family:var(--kr);font-weight:700;
+    font-size:13.5px;color:var(--sub);padding:9px 4px;border-radius:10px;cursor:pointer;
+    transition:.15s;letter-spacing:-.2px}
+  .tab.active{background:var(--ink);color:#fff;box-shadow:0 4px 12px -6px rgba(42,38,34,.6)}
+
+  /* ---- controls ---- */
+  .controls{background:#fff;border:1px solid var(--line);border-radius:14px;
+    padding:13px 13px 11px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .ctl-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .ctl-row + .ctl-row{margin-top:11px;padding-top:11px;border-top:1px dashed var(--line)}
+  .ctl-label{font-size:11px;font-weight:700;color:var(--sub);letter-spacing:.3px;
+    width:62px;flex:none}
+  .dir{display:flex;border:1.5px solid var(--ink);border-radius:9px;overflow:hidden}
+  .dir button{border:none;background:#fff;font-family:var(--kr);font-weight:700;font-size:12px;
+    padding:6px 11px;cursor:pointer;color:var(--ink)}
+  .dir button.on{background:var(--ink);color:#fff}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+  .chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;
+    padding:5px 11px;font-family:var(--kr);font-size:11.5px;font-weight:600;color:var(--sub);
+    cursor:pointer;transition:.13s;white-space:nowrap}
+  .chip.on{border-color:var(--ai);background:var(--ai-soft);color:var(--ai)}
+  .chip.focus{border-color:var(--maru);background:var(--maru-soft);color:var(--maru)}
+  .mini{border:none;background:transparent;color:var(--ai);font-weight:700;font-size:11.5px;
+    cursor:pointer;font-family:var(--kr);text-decoration:underline;text-underline-offset:2px}
+
+  /* ---- card (flashcard / mc shell) ---- */
+  .stage{min-height:340px;display:flex;flex-direction:column}
+  .card{
+    background:#fff;border:1px solid var(--line);border-radius:20px;
+    box-shadow:var(--shadow);position:relative;overflow:hidden;flex:1;
+    display:flex;flex-direction:column;
+  }
+  .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;
+    background:repeating-linear-gradient(180deg,var(--maru) 0 7px,transparent 7px 17px)}
+  .cat-tag{position:absolute;top:13px;left:20px;font-size:11px;font-weight:700;
+    color:var(--ai);letter-spacing:.4px}
+  .counter{position:absolute;top:13px;right:18px;font-size:11px;color:var(--sub);
+    font-family:var(--disp);font-weight:700}
+
+  /* flashcard face */
+  .fc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:54px 24px 24px;cursor:pointer;gap:10px}
+  .fc .q-lab{font-size:11px;color:var(--sub);font-weight:700;letter-spacing:1px;text-transform:uppercase}
+  .fc .ja{font-family:var(--jp);font-weight:700;font-size:38px;line-height:1.25;color:var(--ink);word-break:keep-all}
+  .fc .ko{font-family:var(--kr);font-weight:700;font-size:32px;line-height:1.3;color:var(--ink)}
+  .fc .small{font-size:23px}
+  .fc .reveal{margin-top:6px;padding-top:14px;border-top:1.5px dashed var(--line);
+    width:100%;max-width:380px;display:flex;flex-direction:column;gap:6px;align-items:center}
+  .fc .ans-ja{font-family:var(--jp);font-weight:700;font-size:30px;color:var(--maru);word-break:keep-all}
+  .fc .ans-ko{font-family:var(--kr);font-weight:700;font-size:25px;color:var(--maru)}
+  .fc .note{font-size:13px;color:var(--sub);line-height:1.5;font-weight:500;max-width:420px}
+  .flip-hint{font-size:12px;color:var(--sub);opacity:.8;font-weight:600;margin-top:4px}
+
+  .fc-actions{display:flex;gap:8px;padding:0 14px 16px}
+  .btn{flex:1;border:1.5px solid var(--ink);background:#fff;color:var(--ink);
+    font-family:var(--kr);font-weight:800;font-size:14px;padding:13px;border-radius:12px;
+    cursor:pointer;transition:.13s;letter-spacing:-.2px}
+  .btn:active{transform:translateY(1px)}
+  .btn.dark{background:var(--ink);color:#fff}
+  .btn.know{border-color:var(--maru);color:var(--maru)}
+  .btn.know.done{background:var(--maru);color:#fff}
+  .btn.ghost{border-color:var(--line);color:var(--sub);flex:0 0 56px}
+
+  /* multiple choice */
+  .mc-q{padding:50px 22px 14px;text-align:center}
+  .mc-q .q-lab{font-size:11px;color:var(--sub);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px}
+  .mc-q .ja{font-family:var(--jp);font-weight:700;font-size:33px;line-height:1.3;word-break:keep-all}
+  .mc-q .ko{font-family:var(--kr);font-weight:700;font-size:28px;line-height:1.3}
+  .mc-q .small{font-size:21px}
+  .opts{display:flex;flex-direction:column;gap:8px;padding:6px 14px 16px}
+  .opt{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:13px 15px;
+    font-family:var(--jp);font-weight:600;font-size:18px;text-align:left;cursor:pointer;
+    transition:.12s;color:var(--ink);position:relative;display:flex;align-items:center;gap:10px}
+  .opt .idx{font-family:var(--disp);font-weight:700;font-size:13px;color:var(--sub);
+    width:20px;flex:none}
+  .opt.ko-opt{font-family:var(--kr)}
+  .opt:hover{border-color:var(--ai)}
+  .opt.correct{border-color:var(--maru);background:var(--maru-soft)}
+  .opt.wrong{border-color:#b9b3a6;background:#f1ede4;opacity:.7}
+  .opt .res{margin-left:auto;font-size:20px;font-weight:900;flex:none}
+  .opt.correct .res{color:var(--maru)}
+  .opt.wrong .res{color:var(--sub)}
+  .mc-foot{padding:0 14px 16px}
+  .feedback{text-align:center;font-weight:800;font-size:14px;padding:6px 0 12px;min-height:20px}
+  .feedback.ok{color:var(--maru)}
+  .feedback.no{color:var(--sub)}
+
+  /* maru stamp animation */
+  .maru-pop{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5}
+  .maru-pop span{width:150px;height:150px;border:9px solid var(--maru);border-radius:50%;
+    opacity:0;transform:scale(.4) rotate(-12deg)}
+  .maru-pop.go span{animation:pop .65s ease-out}
+  @keyframes pop{
+    0%{opacity:0;transform:scale(.4) rotate(-12deg)}
+    35%{opacity:.95;transform:scale(1.08) rotate(-8deg)}
+    70%{opacity:.95;transform:scale(.98) rotate(-8deg)}
+    100%{opacity:0;transform:scale(1.15) rotate(-8deg)}
+  }
+
+  /* progress bar under stage */
+  .prog{height:7px;background:var(--paper2);border-radius:99px;margin-top:14px;overflow:hidden;border:1px solid var(--line)}
+  .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--maru),var(--gold));
+    border-radius:99px;transition:width .4s}
+
+  /* ---- list / 정리 view ---- */
+  .list-cat{margin-bottom:20px}
+  .list-cat h2{font-family:var(--disp);font-size:16px;margin:0 0 4px;display:flex;
+    align-items:center;gap:9px}
+  .list-cat h2 .ko-name{}
+  .list-cat h2 .jp-name{font-family:var(--jp);font-size:12.5px;color:var(--ai);font-weight:700}
+  .cat-desc{font-size:12px;color:var(--sub);margin:0 0 9px;line-height:1.55}
+  table.lt{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);
+    border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+  table.lt td{padding:9px 12px;border-top:1px solid var(--line);vertical-align:top;font-size:14px}
+  table.lt tr:first-child td{border-top:none}
+  td.ja-c{font-family:var(--jp);font-weight:700;width:42%;color:var(--ink)}
+  td.ko-c{font-family:var(--kr);color:#4a463f}
+  td.ja-c .nt{display:block;font-weight:500;font-size:11.5px;color:var(--ai);margin-top:2px}
+  td.ko-c .nt{display:block;font-size:11.5px;color:var(--sub);margin-top:2px}
+  .empty{text-align:center;color:var(--sub);padding:60px 20px;font-weight:600}
+
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--sub);
+    margin:2px 2px 14px;font-weight:600}
+  .legend b{color:var(--maru)}
+
+  footer{text-align:center;font-size:11px;color:var(--sub);margin-top:26px;line-height:1.6}
+
+  @media(max-width:480px){
+    .fc .ja{font-size:31px}.fc .ko{font-size:27px}
+    .mc-q .ja{font-size:27px}.mc-q .ko{font-size:24px}
+    .opt{font-size:16px}
+    h1{font-size:19px}
+    .ctl-label{width:100%;margin-bottom:-4px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="stamp">よく<br><small>できました</small></div>
+      <div>
+        <h1>일본어 표현 암기 퀴즈</h1>
+        <div class="sub">고등 일본어Ⅰ · 예비단원~3과 + 위치 표현 학습지</div>
+      </div>
+    </div>
+    <div class="score">
+      <div class="num" id="scoreNum">0</div>
+      <div class="lab">○ 맞힌 개수</div>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" data-mode="flash">플래시카드</button>
+    <button class="tab" data-mode="mc">사지선다</button>
+    <button class="tab" data-mode="list">전체 정리</button>
+  </div>
+
+  <div class="controls">
+    <div class="ctl-row">
+      <span class="ctl-label">방향</span>
+      <div class="dir" id="dir">
+        <button class="on" data-dir="k2j">한국어 → 일본어</button>
+        <button data-dir="j2k">일본어 → 한국어</button>
+      </div>
+      <button class="mini" id="shuffleBtn" style="margin-left:auto">🔀 섞기</button>
+    </div>
+    <div class="ctl-row">
+      <span class="ctl-label">범위</span>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="ctl-row" style="padding-top:9px">
+      <button class="mini" id="allBtn">전체 선택</button>
+      <button class="mini" id="noneBtn">전체 해제</button>
+      <button class="mini focus-mini" id="posBtn" style="color:var(--maru)">★ 위치 표현만</button>
+      <span style="margin-left:auto;font-size:11.5px;color:var(--sub);font-weight:700" id="countInfo"></span>
+    </div>
+  </div>
+
+  <div id="app"></div>
+
+  <footer>
+    빨간 ○(마루)는 정답 도장이에요. 카드를 탭하면 답이 보이고, 사지선다는 골라서 맞혀요.<br>
+    범위 칩으로 시험에 나오는 부분만 골라 집중 연습할 수 있어요.
+  </footer>
+</div>
+
+<script>
+/* =========================================================
+   DATA — 첫 번째 파일(문제지) 학습 범위 전체 + 위치 표현 학습지
+   각 항목: [일본어, 한국어, 비고(선택)]
+   ========================================================= */
+const DATA = [
+ {id:"pos", name:"위치 표현 단어", jp:"いちの ことば", focus:true,
+  desc:"학습지 핵심! となり·よこ·そば 구분 주의. たて(세로 열)/よこ(가로 행)도 외우기.",
+  items:[
+   ["うえ","위 (上)"],
+   ["した","아래 (下)"],
+   ["まえ","앞 (前)"],
+   ["うしろ","뒤 (後ろ)"],
+   ["ひだり","왼쪽 (左)"],
+   ["みぎ","오른쪽 (右)"],
+   ["となり","옆","같은 종류가 나란히 (사람 옆에 사람)"],
+   ["よこ","옆(가로)","다른 사물이 가로로 (사람 옆에 고양이)"],
+   ["そば","곁, 가까이","바로 옆·근처"],
+   ["なか","안, 속"],
+   ["そと","밖"],
+   ["たて","열 (세로 줄)"],
+   ["よこ","행 (가로 줄)"],
+  ]},
+
+ {id:"posSent", name:"위치 문장", jp:"いちの ぶん", focus:true,
+  desc:"패턴: (사물/사람/장소)の (위치)に 〜が あります/います. 무생물=あります, 생물(사람·동물)=います.",
+  items:[
+   ["わたしの まえに Aさんが います。","내 앞에 A씨가 있습니다."],
+   ["Aさんは わたしの まえに います。","A씨는 내 앞에 있습니다."],
+   ["わたしの みぎに Bさんが います。","내 오른쪽에 B씨가 있습니다."],
+   ["Bさんは わたしの みぎに います。","B씨는 내 오른쪽에 있습니다."],
+   ["わたしの うしろに Cさんが います。","내 뒤에 C씨가 있습니다."],
+   ["Cさんは わたしの うしろに います。","C씨는 내 뒤에 있습니다."],
+   ["つくえの うえに ねこが います。","책상 위에 고양이가 있습니다."],
+   ["つくえの したに いぬが います。","책상 아래에 개가 있습니다."],
+   ["つくえの うえに パソコンが あります。","책상 위에 컴퓨터가 있습니다."],
+   ["つくえの したに かばんが あります。","책상 아래에 가방이 있습니다."],
+   ["つくえの みぎに いすが あります。","책상 오른쪽에 의자가 있습니다."],
+   ["かばんの なかに ほんが あります。","가방 안에 책이 있습니다."],
+   ["こうえんの となりです。","공원 옆이에요."],
+   ["えきの うしろです。","역 뒤예요."],
+  ]},
+
+ {id:"meet", name:"만날 때 인사", jp:"であいの あいさつ",
+  desc:"시간·상대에 따라 달라져요.",
+  items:[
+   ["おはよう。","안녕. (아침, 친구·아랫사람)"],
+   ["おはようございます。","안녕하세요. (아침, 정중)"],
+   ["こんにちは。","안녕하세요. (낮)"],
+   ["こんばんは。","안녕하세요. (밤)"],
+  ]},
+
+ {id:"part", name:"헤어질 때 인사", jp:"わかれの あいさつ",
+  items:[
+   ["さようなら。","안녕히 가세요. (오래 못 볼 때)"],
+   ["じゃあね。","그럼 안녕. (곧 또 볼 때)"],
+   ["バイバイ。","바이바이, 안녕."],
+   ["じゃ、また。","그럼 또 봐."],
+   ["また、あした。","내일 또 봐."],
+   ["おやすみ。","잘 자. (자기 전)"],
+   ["おやすみなさい。","안녕히 주무세요. (정중)"],
+  ]},
+
+ {id:"num", name:"숫자", jp:"すうじ",
+  desc:"4·7 읽는 법 주의, 9는 きゅう로 많이 읽어요.",
+  items:[
+   ["いち","1"],["に","2"],["さん","3"],["し・よん","4"],["ご","5"],
+   ["ろく","6"],["しち・なな","7"],["はち","8"],["きゅう・く","9"],["じゅう","10"],
+   ["ゼロ・れい・まる","0"],
+   ["じゅういち","11"],["じゅうしち・じゅうなな","17"],["さんじゅうろく","36"],
+   ["ななじゅうなな・しちじゅうしち","77"],["きゅうじゅう","90"],
+  ]},
+
+ {id:"fam1", name:"우리 가족 (남에게 말할 때)", jp:"じぶんの かぞく",
+  desc:"남에게 우리 가족을 낮춰 말할 때.",
+  items:[
+   ["ちち","(우리) 아빠"],["はは","(우리) 엄마"],
+   ["あに","(우리) 형·오빠"],["あね","(우리) 누나·언니"],
+   ["おとうと","(우리) 남동생"],["いもうと","(우리) 여동생"],
+   ["わたし","나, 저"],["かぞく","가족"],
+  ]},
+
+ {id:"fam2", name:"남의 가족 / 직접 부를 때", jp:"ほかの ひとの かぞく",
+  desc:"남의 가족을 말할 때, 또는 우리 가족을 직접 부를 때.",
+  items:[
+   ["おとうさん","아버지"],["おかあさん","어머니"],
+   ["おにいさん","형·오빠"],["おねえさん","누나·언니"],
+   ["おとうとさん","남동생"],["いもうとさん","여동생"],
+  ]},
+
+ {id:"intro", name:"자기소개·소개 표현", jp:"じこしょうかい",
+  items:[
+   ["はじめまして。","처음 뵙겠습니다."],
+   ["〜です。","~입니다."],
+   ["どうぞ よろしく。","잘 부탁해."],
+   ["どうぞ よろしく おねがいします。","아무쪼록 잘 부탁드립니다."],
+   ["よろしく。","잘 부탁해. (친구끼리)"],
+   ["こちらこそ。","저야말로."],
+   ["こちらこそ どうぞ よろしく。","저야말로 잘 부탁해."],
+   ["〜から きました。","~에서 왔습니다."],
+   ["こちらは 〜さんです。","이쪽은 ~씨입니다."],
+   ["ともだち","친구"],
+   ["せんせい","선생님"],
+   ["かんこくじん","한국인"],
+   ["にほんじん","일본인"],
+   ["こうこうせい","고등학생"],
+   ["なんねんせいですか。","몇 학년이에요?"],
+   ["〜ねんせい","~학년"],
+   ["しゅみは ゲームです。","취미는 게임이에요."],
+   ["ぼくもです。","나도예요."],
+   ["ちゅうがく","중학교","(교과서 외 추가)"],
+   ["だいがく","대학교","(교과서 외 추가)"],
+  ]},
+
+ {id:"talk", name:"필수 회화 문장", jp:"かいわ",
+  desc:"문제지에 나온 핵심 대화 문장.",
+  items:[
+   ["ユリさん、ちちです。","유리 씨, (우리) 아빠예요."],
+   ["はじめまして。カン・ユリです。どうぞ よろしく おねがいします。","처음 뵙겠습니다. 강유리입니다. 아무쪼록 잘 부탁드립니다."],
+   ["はじめまして。りさの ちちです。こちらこそ どうぞ よろしく。","처음 뵙겠습니다. 리사 아빠예요. 저야말로 잘 부탁해."],
+   ["せんせい、こちらは ともだちの スミスさんです。","선생님, 이쪽은 친구인 스미스 씨입니다."],
+   ["はじめまして。スミスです。アメリカから きました。","처음 뵙겠습니다. 스미스입니다. 미국에서 왔습니다."],
+   ["わたしの かぞくは ちちと ははと いもうとです。","우리 가족은 아빠랑 엄마랑 여동생입니다."],
+   ["ぼくは にほんじんで、こうこう １ねんせいです。","나는 일본인이고 고등학교 1학년이에요."],
+  ]},
+
+ {id:"food", name:"음식·사물 단어", jp:"たべもの・もの",
+  items:[
+   ["おにぎり","주먹밥"],["なっとう","낫토"],["おこのみやき","오코노미야키"],
+   ["おやこどん","오야코돈"],["カレーうどん","카레우동"],["さけ","연어"],
+   ["うめぼし","우메보시(매실장아찌)"],["ケーキ","케이크"],["キムチ","김치"],
+   ["だんご","경단"],["すし","초밥"],["パソコン","컴퓨터, PC"],
+   ["かばん","가방"],["いす","의자"],["つくえ","책상"],["ほん","책"],
+   ["プレゼント","선물"],
+  ]},
+
+ {id:"meal", name:"식사·확인·권유 표현", jp:"しょくじ・かくにん",
+  items:[
+   ["いただきます。","잘 먹겠습니다."],
+   ["ごちそうさまでした。","잘 먹었습니다."],
+   ["〜は どうですか。","~은 어때요?"],
+   ["はい、どうぞ。","네, 드세요."],
+   ["おかわり","리필(같은 음식 더 먹기)"],
+   ["けっこうです。","됐습니다. (거절)"],
+   ["なんですか。","무엇이에요?"],
+   ["はい、そうです。","네, 맞아요."],
+   ["いいえ、ちがいます。","아니요, 아니에요."],
+   ["ありがとうございます。","고맙습니다."],
+  ]},
+
+ {id:"iadj", name:"い형용사 (단어)", jp:"イけいようし",
+  items:[
+   ["おいしい","맛있다"],["すっぱい","시다"],["あまい","달다"],["からい","맵다"],
+   ["ながい","길다"],["はやい","빠르다"],["たかい","높다·비싸다"],["あかい","빨갛다"],
+   ["かわいい","귀엽다"],["おおきい","크다"],["いい","좋다"],
+  ]},
+
+ {id:"iconj", name:"い형용사 활용", jp:"イけいようし かつよう",
+  desc:"기본형·부정형·연결형·명사 수식형.",
+  items:[
+   ["おいしい ケーキ","맛있는 케이크 (명사 수식)"],
+   ["かわいく ない","귀엽지 않다 (부정형)"],
+   ["ながくて たかい","길고 비싸다 (연결형)"],
+   ["おいしいです","맛있어요 (공손형)"],
+   ["おいしく ないです / おいしく ありません","맛있지 않아요 (공손 부정)"],
+   ["はやく ない","빠르지 않다"],
+   ["あかいです","빨개요"],
+  ]},
+
+ {id:"naadj", name:"な형용사 (단어)", jp:"ナけいようし",
+  items:[
+   ["きれい","예쁨·깨끗함"],["げんき","건강함"],["まじめ","성실함"],["しんせつ","친절함"],
+   ["とくい","잘함·자신 있음"],["すき","좋아함"],["すてき","멋짐"],["だいすき","아주 좋아함"],
+   ["じょうず","잘함, 능숙함"],
+  ]},
+
+ {id:"naconj", name:"な형용사 활용", jp:"ナけいようし かつよう",
+  desc:"부정형 2가지: 〜じゃ ありません / 〜では ありません.",
+  items:[
+   ["まじめだ","성실하다 (기본형)"],
+   ["まじめです","성실해요 (공손형)"],
+   ["げんきじゃ ありません","건강하지 않아요 (부정①)"],
+   ["げんきでは ありません","건강하지 않아요 (부정②)"],
+   ["きれいな はな","예쁜 꽃 (명사 수식)"],
+   ["きれいで まじめです","예쁘고 성실해요 (연결형)"],
+   ["わたしは まじめですが、しんせつじゃ ありません。","나는 성실하지만 친절하지 않아."],
+   ["わたしは しんせつですが、りょうりは とくいじゃ ありません。","나는 친절하지만 요리를 잘하지 않아."],
+   ["わたしは りょうりは とくいですが、まじめじゃ ありません。","나는 요리를 잘하지만 성실하지 않아."],
+  ]},
+
+ {id:"demo", name:"지시어", jp:"しじご",
+  desc:"こ(이)·そ(그)·あ(저)·ど(어느).",
+  items:[
+   ["これ","이것"],["それ","그것"],["あれ","저것"],["どれ","어느 것"],
+   ["ここ","이곳"],["そこ","그곳"],["あそこ","저곳"],["どこ","어느 곳, 어디"],
+   ["こちら","이쪽"],["そちら","그쪽"],["あちら","저쪽"],["どちら","어느 쪽"],
+  ]},
+
+ {id:"part_p", name:"조사 (기초 문법)", jp:"じょし",
+  items:[
+   ["〜も","~도"],
+   ["〜は","~은/는 (발음 wa)"],
+   ["〜と","~와/과 (나열)"],
+   ["〜から","~에서, ~부터"],
+   ["〜の","~의, ~인"],
+   ["〜が","~이/가"],
+   ["〜に","~에 (위치)"],
+   ["〜で","~이고, ~에서"],
+  ]},
+
+ {id:"celeb", name:"축하·칭찬·격려 표현", jp:"おいわい・ほめ",
+  items:[
+   ["おめでとう。","축하해(요)."],
+   ["たんじょうび、おめでとう。","생일 축하해."],
+   ["ごうかく、おめでとう。","합격 축하해."],
+   ["そつぎょう、おめでとう。","졸업 축하해."],
+   ["にゅうがく、おめでとう。","입학 축하해."],
+   ["けっこん、おめでとう。","결혼 축하해."],
+   ["おめでとうございます。","축하합니다. (정중)"],
+   ["じょうずですね。","잘하시네요. (칭찬)"],
+   ["すばらしいですね。","훌륭하군요."],
+   ["うまいですね。","잘하시네요."],
+   ["まだまだです。","아직 멀었어요. (겸손)"],
+   ["そんな こと ありません。","그렇지 않아요. (겸손)"],
+   ["がんばって ください。","열심히 해 주세요. (격려)"],
+   ["ありがとう。","고마워."],
+   ["どんな たべものが すきですか。","어떤 음식을 좋아해요?"],
+  ]},
+
+ {id:"vocab", name:"단어장 (문제지 마지막 장)", jp:"たんご",
+  desc:"선생님이 주신 단어 정리본. 읽는 법(히라가나)으로 외우기.",
+  items:[
+   ["あい","사랑 (愛)"],["あした","내일 (明日)"],["みみ","귀 (耳)"],
+   ["いえ","집 (家)"],["ちち","아빠 (父)"],["みそ","된장 (味噌)"],
+   ["いいえ","아니요"],["め","눈 (目)"],["うえ","위 (上)"],
+   ["くち","입 (口)"],["あめ","비 (雨)"],["あお","파랑 (青)"],
+   ["くつ","신발·구두 (靴)"],["もも","복숭아 (桃)"],["あか","빨강 (赤)"],
+   ["つくえ","책상 (机)"],["きもの","기모노 (着物)"],["かお","얼굴 (顔)"],
+   ["ちかてつ","지하철 (地下鉄)"],["へや","방 (部屋)"],["き","나무 (木)"],
+   ["すてき","멋짐"],["やま","산 (山)"],["あき","가을 (秋)"],
+   ["とけい","시계 (時計)"],["ゆかた","유카타 (浴衣)"],["えき","역 (駅)"],
+   ["さかな","물고기 (魚)"],["ゆき","눈 (雪)"],["くうこう","공항 (空港)"],
+   ["なし","배 (梨)"],["ふゆ","겨울 (冬)"],["あさ","아침 (朝)"],
+   ["なつ","여름 (夏)"],["さくら","벚꽃 (桜)"],["かさ","우산 (傘)"],
+   ["おに","도깨비 (鬼)"],["とり","새 (鳥)"],["さけ","연어 (鮭)"],
+   ["にく","고기 (肉)"],["まつり","축제 (祭り)"],["あし","다리 (足)"],
+   ["いぬ","개 (犬)"],["さる","원숭이 (猿)"],["うし","소 (牛)"],
+   ["ねこ","고양이 (猫)"],["はる","봄 (春)"],["しあい","시합 (試合)"],
+   ["おかね","돈 (お金)"],["かえる","개구리 (蛙)"],["すき","좋아함 (好き)"],
+   ["はは","엄마 (母)"],["これ","이것"],["すし","초밥 (寿司)"],
+   ["はな","꽃 (花)"],["いろ","색 (色)"],["いす","의자 (椅子)"],
+   ["ふね","배 (船)"],["しろ","하양 (白)"],["あせ","땀 (汗)"],
+   ["へそ","배꼽"],["くろ","검정 (黒)"],["せかい","세계 (世界)"],
+   ["ほし","별 (星)"],["こころ","마음 (心)"],["うそ","거짓말"],
+   ["まえ","앞 (前)"],["うしろ","뒤 (後ろ)"],["した","아래 (下)"],
+   ["うま","말 (馬)"],["わたし","나, 저 (私)"],["うた","노래 (歌)"],
+   ["くま","곰 (熊)"],["かわ","강 (川)"],["たこ","문어"],["しま","섬 (島)"],
+  ]},
+
+ {id:"beat", name:"발음·박자 (요음·촉음·발음·장음)", jp:"はく", qa:true,
+  desc:"교과서 첫 항목. 촉음·발음·장음은 각각 1박, 요음은 두 글자가 합쳐 1박!",
+  items:[
+   ["요음(拗音)이란? 박자는?","작은 や·ゆ·よ가 붙은 글자(きゃ·しゅ·ちょ 등). 두 글자가 합쳐 한 박자. 예) か·しゅ = 2박, ぎゅ·う·にゅ·う = 4박"],
+   ["촉음(促音)이란? 박자는?","작은 っ. 받침 [k·s·t·p] 소리. 한 박자를 가짐. 예) い·っ·ぱ·い = 4박, が·っ·こ·う = 4박"],
+   ["발음(撥音)이란? 박자는?","ん. 뒤 글자에 따라 [m·n·ŋ·N]으로 발음. 한 박자를 가짐. 예) う·ど·ん = 3박"],
+   ["장음(長音)이란? 박자는?","모음을 길게 늘이는 소리(おかあさん 등). 한 박자를 가짐. 예) え·い·が = 3박, こ·う·こ·う = 4박"],
+   ["촉음·발음·장음의 공통 규칙은?","셋 다 각각 '한 박자'를 가진다. (글자는 작거나 덧붙어도 박자는 온전히 하나)"],
+  ]},
+
+ {id:"hobby", name:"취미·재능 단어", jp:"しゅみ",
+  desc:"문제지 12·16번 (취미·잘하는 것).",
+  items:[
+   ["しゅみ","취미"],["ゲーム","게임"],["サッカー","축구"],
+   ["りょうり","요리"],["うた","노래"],["えいご","영어"],["ピアノ","피아노"],
+  ]},
+
+ {id:"culword", name:"일본 문화 단어", jp:"ぶんかの ことば",
+  desc:"문화 학습지 핵심 단어.",
+  items:[
+   ["しんとう","신토(神道) — 일본 고유의 민족 종교"],
+   ["じんじゃ","신사(神社) — 신토의 제사 장소"],
+   ["わ","와(和) — 집단의 조화·화합을 중시하는 문화"],
+   ["めいわく","민폐(迷惑) — 남에게 끼치는 폐"],
+   ["いちにんまえ","제 몫을 하는 어엿한 어른(一人前)"],
+  ]},
+
+ {id:"culture", name:"일본 문화 Q&A", jp:"ぶんか", qa:true,
+  desc:"학습지 3번 서술형. 문제 → 정답 핵심으로 외우기.",
+  items:[
+   ["일본에서 농사가 어렵고 자연재해가 잦은 이유는? (지리)","국토의 약 70~75%가 산지라 경작지(평야)가 적어 농사가 어려웠다. 환태평양 조산대(불의 고리)에 있어 지진·화산이 잦고, 태풍 경로에 있어 태풍·홍수 피해도 잦다."],
+   ["일본에서 지방 분권이 이루어진 이유는? (지리)","산지와 바다로 지역이 나뉘어 중앙에서 전국을 직접 통제하기 어려웠다. 그래서 지방의 호족·영주(다이묘)가 독자 세력을 키워 분권적 체제(막부·번)가 자리잡았다."],
+   ["신토(しんとう)란? 발달한 이유는?","자연물·자연현상·조상 등에 신(かみ)이 깃든다고 믿는 일본 고유의 다신교. 자연재해가 잦은 환경에서 자연에 대한 경외심이 커지며 자연숭배 신앙으로 발달했다."],
+   ["와(わ) 문화란? (めいわく·いちにんまえ 포함)","집단의 조화·화합을 개인보다 우선하는 가치관. 남에게 폐(めいわく)를 끼치지 않으려 하고, 제 몫을 하는 어엿한 사람(いちにんまえ)이 되는 것을 중시한다."],
+   ["672년 덴무천황 쿠데타 이후의 흐름은?","덴무천황은 672년 임신의 난에서 승리해 즉위, 천황 중심 왕권을 강화했다. 그러나 그가 죽은 뒤 왕권이 약해지고 지방 호족·실권자들에게 실권이 눌렸다."],
+   ["막부 시대의 지배 구조 순서는?","천황(신·상징적 권위) → 쇼군(将軍, 실질 최고 권력) → 다이묘(大名, 지방 영주) → 사무라이(무사) → 평민."],
+   ["제국주의 침략사상이 발달한 계기는? (신토·천황 신격화 연결)","국가신토를 통해 천황을 살아있는 신(現人神)으로 신격화하면서 천황 중심의 국가주의·민족 우월 의식이 강해졌고, 이것이 대외 침략을 정당화하는 제국주의 사상으로 이어졌다."],
+  ]},
+];
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const state = {
+  mode:"flash",
+  dir:"k2j",
+  selected:new Set(DATA.map(c=>c.id)),
+  deck:[],
+  i:0,
+  flipped:false,
+  score:0,
+  answered:false,
+  known:new Set(),
+};
+
+const $ = s=>document.querySelector(s);
+const app = $("#app");
+
+/* build the working deck from selected categories */
+function buildDeck(){
+  const d=[];
+  DATA.forEach(c=>{
+    if(state.selected.has(c.id)){
+      c.items.forEach((it,idx)=>{
+        d.push({ja:it[0], ko:it[1], note:it[2]||"", cat:c.name, key:c.id+"-"+idx, qa:!!c.qa});
+      });
+    }
+  });
+  state.deck=d;
+  state.i=0;state.flipped=false;state.answered=false;
+}
+function shuffle(){
+  for(let k=state.deck.length-1;k>0;k--){
+    const j=Math.floor(Math.random()*(k+1));
+    [state.deck[k],state.deck[j]]=[state.deck[j],state.deck[k]];
+  }
+  state.i=0;state.flipped=false;state.answered=false;
+}
+
+/* =========================================================
+   CHIPS
+   ========================================================= */
+function renderChips(){
+  const box=$("#chips");box.innerHTML="";
+  DATA.forEach(c=>{
+    const b=document.createElement("button");
+    b.className="chip"+(state.selected.has(c.id)?" on":"")+(c.focus?" focus":"");
+    b.textContent=c.name+(c.focus?" ★":"");
+    b.onclick=()=>{
+      if(state.selected.has(c.id))state.selected.delete(c.id);
+      else state.selected.add(c.id);
+      refresh();
+    };
+    box.appendChild(b);
+  });
+  const tot=state.deck.length;
+  $("#countInfo").textContent="선택 "+state.selected.size+"범위 · "+tot+"문항";
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+function refresh(){
+  // keep chip 'on' visuals correct
+  buildDeck();
+  if(state.mode!=="list" && (state.dir||state.shuffleOnBuild)){}
+  renderChips();
+  render();
+}
+
+function render(){
+  $("#scoreNum").textContent=state.score;
+  if(state.mode==="list"){renderList();return;}
+  if(state.deck.length===0){
+    app.innerHTML='<div class="card"><div class="empty">범위를 한 개 이상 선택해 주세요.<br>아래 칩에서 골라 보세요!</div></div>';
+    return;
+  }
+  if(state.mode==="flash")renderFlash();
+  else renderMC();
+}
+
+/* ---- flashcard ---- */
+function renderFlash(){
+  const c=state.deck[state.i];
+  const frontJa = state.dir==="j2k";
+  const isKnown=state.known.has(c.key);
+  let front, back;
+  if(c.qa){
+    // Q&A card: 문제(it.ja) -> 정답(it.ko), 방향 무관
+    front = `<div class="q-lab">문제</div><div class="ko ${c.ja.length>16?'small':''}" style="font-family:var(--kr)">${c.ja}</div>`;
+    back = state.flipped
+      ? `<div class="reveal"><div class="ans-ko" style="font-size:16.5px;line-height:1.65;font-weight:600;text-align:left">${c.ko}</div></div>`
+      : `<div class="flip-hint">👆 탭하면 정답이 보여요</div>`;
+  } else {
+    front = frontJa
+      ? `<div class="q-lab">일본어</div><div class="ja ${c.ja.length>10?'small':''}">${c.ja}</div>`
+      : `<div class="q-lab">한국어</div><div class="ko ${c.ko.length>12?'small':''}">${c.ko}</div>`;
+    back = state.flipped ? `
+        <div class="reveal">
+          ${frontJa
+            ? `<div class="ans-ko">${c.ko}</div>`
+            : `<div class="ans-ja">${c.ja}</div>`}
+          ${c.note?`<div class="note">📝 ${c.note}</div>`:""}
+        </div>` : `<div class="flip-hint">👆 탭하면 답이 보여요</div>`;
+  }
+
+  app.innerHTML=`
+   <div class="stage">
+    <div class="card">
+      <div class="cat-tag">${c.cat}</div>
+      <div class="counter">${state.i+1} / ${state.deck.length}</div>
+      <div class="fc" id="fcFace">
+        ${front}
+        ${back}
+      </div>
+      <div class="fc-actions">
+        <button class="btn ghost" id="prevBtn">←</button>
+        <button class="btn know ${isKnown?'done':''}" id="knowBtn">${isKnown?'✓ 외움':'○ 외웠어요'}</button>
+        <button class="btn dark" id="nextBtn">다음 →</button>
+      </div>
+    </div>
+    <div class="prog"><i style="width:${((state.i+1)/state.deck.length*100)}%"></i></div>
+   </div>`;
+
+  $("#fcFace").onclick=()=>{state.flipped=!state.flipped;render();};
+  $("#prevBtn").onclick=()=>{state.i=(state.i-1+state.deck.length)%state.deck.length;state.flipped=false;render();};
+  $("#nextBtn").onclick=()=>{state.i=(state.i+1)%state.deck.length;state.flipped=false;render();};
+  $("#knowBtn").onclick=(e)=>{
+    e.stopPropagation();
+    if(state.known.has(c.key)){state.known.delete(c.key);}
+    else{state.known.add(c.key);
+      if(state.i<state.deck.length-1){state.i++;state.flipped=false;}
+    }
+    render();
+  };
+}
+
+/* ---- multiple choice ---- */
+function renderMC(){
+  // 사지선다는 번역형 카드만 (Q&A형 제외)
+  const idxs = state.deck.map((c,i)=>c.qa?-1:i).filter(i=>i>=0);
+  if(idxs.length===0){
+    app.innerHTML='<div class="stage"><div class="card"><div class="empty">선택한 범위는 사지선다 문제가 없어요.<br>‘플래시카드’ 또는 ‘전체 정리’로 학습하세요.<br><span style="font-size:12px;color:var(--sub)">(발음·박자, 일본 문화 Q&A는 카드/정리 학습)</span></div></div></div>';
+    return;
+  }
+  if(!idxs.includes(state.i)) state.i=idxs[0];
+  const mcPos=idxs.indexOf(state.i);
+  const c=state.deck[state.i];
+  const askJa = state.dir==="k2j"; // answer is Japanese
+  const answer = askJa ? c.ja : c.ko;
+  const qText  = askJa ? c.ko : c.ja;
+
+  // build options once per question
+  if(!state.mcOpts || state.mcKey!==c.key){
+    const pool = state.deck
+      .filter(x=>x.key!==c.key && !x.qa)
+      .map(x=> askJa? x.ja : x.ko)
+      .filter(v=>v!==answer);
+    // dedupe
+    const uniq=[...new Set(pool)];
+    for(let k=uniq.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[uniq[k],uniq[j]]=[uniq[j],uniq[k]];}
+    const opts=[answer, ...uniq.slice(0,3)];
+    for(let k=opts.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[opts[k],opts[j]]=[opts[j],opts[k]];}
+    state.mcOpts=opts;state.mcKey=c.key;state.answered=false;state.picked=null;
+  }
+
+  const longQ = qText.length> (askJa?12:10);
+  const optClass = askJa? "opt" : "opt ko-opt";
+  const marks=["①","②","③","④"];
+
+  let optsHtml="";
+  state.mcOpts.forEach((o,k)=>{
+    let cls=optClass;let res="";
+    if(state.answered){
+      if(o===answer){cls+=" correct";res='<span class="res">○</span>';}
+      else if(o===state.picked){cls+=" wrong";res='<span class="res">✕</span>';}
+      else cls+=" wrong";
+    }
+    optsHtml+=`<button class="${cls}" data-opt="${k}"><span class="idx">${marks[k]}</span><span>${o}</span>${res}</button>`;
+  });
+
+  const fb = state.answered
+    ? (state.picked===answer
+        ? `<div class="feedback ok">○ 정답!  ${c.note?'— '+c.note:''}</div>`
+        : `<div class="feedback no">정답: ${answer}  ${c.note?'· '+c.note:''}</div>`)
+    : `<div class="feedback"></div>`;
+
+  app.innerHTML=`
+   <div class="stage">
+    <div class="card">
+      <div class="maru-pop" id="maru"><span></span></div>
+      <div class="cat-tag">${c.cat}</div>
+      <div class="counter">${mcPos+1} / ${idxs.length}</div>
+      <div class="mc-q">
+        <div class="q-lab">${askJa?'다음을 일본어로':'다음의 뜻은?'}</div>
+        <div class="${askJa?'ko':'ja'} ${longQ?'small':''}">${qText}</div>
+      </div>
+      <div class="opts">${optsHtml}</div>
+      <div class="mc-foot">
+        ${fb}
+        <button class="btn dark" id="nextBtn" ${state.answered?'':'disabled style="opacity:.45"'}>
+          ${mcPos<idxs.length-1?'다음 문제 →':'처음으로 ↺'}
+        </button>
+      </div>
+    </div>
+    <div class="prog"><i style="width:${((mcPos+1)/idxs.length*100)}%"></i></div>
+   </div>`;
+
+  if(!state.answered){
+    app.querySelectorAll(".opt").forEach(btn=>{
+      btn.onclick=()=>{
+        const o=state.mcOpts[+btn.dataset.opt];
+        state.picked=o;state.answered=true;
+        if(o===answer){
+          state.score++;
+          const m=$("#maru");m.classList.add("go");
+        }
+        render();
+      };
+    });
+  }
+  $("#nextBtn").onclick=()=>{
+    if(!state.answered)return;
+    state.i = idxs[(mcPos+1)%idxs.length];
+    state.mcKey=null;state.answered=false;state.picked=null;
+    render();
+  };
+}
+
+/* ---- list / 정리 ---- */
+function renderList(){
+  let html=`<div class="legend">
+     <span><b>★</b> = 위치 표현(시험 핵심)</span>
+     <span><b>あります</b> 무생물 · <b>います</b> 생물</span>
+  </div>`;
+  DATA.forEach(c=>{
+    if(!state.selected.has(c.id))return;
+    html+=`<div class="list-cat">
+      <h2><span class="ko-name">${c.focus?'★ ':''}${c.name}</span><span class="jp-name">${c.jp}</span></h2>
+      ${c.desc?`<p class="cat-desc">${c.desc}</p>`:""}
+      <table class="lt"><tbody>`;
+    c.items.forEach(it=>{
+      if(c.qa){
+        html+=`<tr>
+          <td class="ja-c" style="font-family:var(--kr);width:38%;color:var(--ai)">${it[0]}</td>
+          <td class="ko-c">${it[1]}</td>
+        </tr>`;
+      } else {
+        html+=`<tr>
+          <td class="ja-c">${it[0]}${it[2]?`<span class="nt">${it[2]}</span>`:""}</td>
+          <td class="ko-c">${it[1]}</td>
+        </tr>`;
+      }
+    });
+    html+=`</tbody></table></div>`;
+  });
+  if(state.selected.size===0)html='<div class="card"><div class="empty">범위를 선택해 주세요.</div></div>';
+  app.innerHTML=html;
+}
+
+/* =========================================================
+   WIRE UP
+   ========================================================= */
+document.querySelectorAll(".tab").forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+    t.classList.add("active");
+    state.mode=t.dataset.mode;
+    state.mcKey=null;state.flipped=false;state.answered=false;
+    render();
+  };
+});
+$("#dir").querySelectorAll("button").forEach(b=>{
+  b.onclick=()=>{
+    $("#dir").querySelectorAll("button").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on");
+    state.dir=b.dataset.dir;
+    state.mcKey=null;state.flipped=false;
+    render();
+  };
+});
+$("#shuffleBtn").onclick=()=>{shuffle();state.mcKey=null;render();};
+$("#allBtn").onclick=()=>{DATA.forEach(c=>state.selected.add(c.id));refresh();};
+$("#noneBtn").onclick=()=>{state.selected.clear();refresh();};
+$("#posBtn").onclick=()=>{
+  state.selected.clear();
+  state.selected.add("pos");state.selected.add("posSent");
+  refresh();
+};
+
+/* init */
+buildDeck();
+renderChips();
+render();
+</script>
+</body>
+</html>
